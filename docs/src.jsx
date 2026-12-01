@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { getAirport } from "./api.js";
 import "./styles.css";
 
 function readSavedFlight() {
@@ -11,6 +12,47 @@ function readSavedFlight() {
   }
 }
 
+// Look up a 4-letter ICAO code on the backend and report whether it exists.
+// An unknown airport marks the input invalid, so the form's validity check
+// (e.g. the Calculate Flight button) will not let the user continue.
+function useAirportLookup(code, inputRef) {
+  const [lookup, setLookup] = useState({ state: "idle" });
+
+  useEffect(() => {
+    if (code.length !== 4) {
+      setLookup({ state: "idle" });
+      return;
+    }
+    let cancelled = false;
+    setLookup({ state: "loading" });
+    getAirport(code)
+      .then((airport) => { if (!cancelled) setLookup({ state: "ok", airport }); })
+      .catch((error) => {
+        if (cancelled) return;
+        const notFound = error.status === 404;
+        setLookup({ state: "error", notFound, message: notFound ? `${code} is not a known airport` : error.message });
+      });
+    return () => { cancelled = true; };
+  }, [code]);
+
+  useEffect(() => {
+    // Only block on a confirmed unknown airport, not when the server is unreachable.
+    inputRef.current?.setCustomValidity(lookup.state === "error" && lookup.notFound ? lookup.message : "");
+  }, [lookup, inputRef]);
+
+  return lookup;
+}
+
+function AirportStatus({ lookup }) {
+  if (lookup.state === "idle") return null;
+  const text = {
+    loading: "Checking airport…",
+    ok: lookup.airport && `✓ ${lookup.airport.icao} found`,
+    error: lookup.message,
+  }[lookup.state];
+  return <span className={`field-status field-status-${lookup.state}`} role="status">{text}</span>;
+}
+
 function RouteForm() {
   const [savedFlight] = useState(readSavedFlight);
   const [origin, setOrigin] = useState(savedFlight.origin || "");
@@ -18,6 +60,10 @@ function RouteForm() {
   const [altitude, setAltitude] = useState(savedFlight.altitude == null ? "" : String(savedFlight.altitude));
   const [powerSetting, setPowerSetting] = useState(savedFlight.powerSetting == null ? "" : String(savedFlight.powerSetting));
   const [usableFuel, setUsableFuel] = useState(savedFlight.usableFuel == null ? "" : String(savedFlight.usableFuel));
+  const originInput = useRef(null);
+  const destinationInput = useRef(null);
+  const originLookup = useAirportLookup(origin, originInput);
+  const destinationLookup = useAirportLookup(destination, destinationInput);
   const allowedPowerSettings = ["50", "55", "60", "65", "70", "75"];
 
   function saveField(field, value) {
@@ -47,11 +93,13 @@ function RouteForm() {
         <div className="form-grid">
           <label className="field">
             <span className="field-label">Origin Airport</span>
-            <input className="route-input" name="origin" value={origin} onChange={(event) => { const value = event.target.value.toUpperCase().replace(/[^A-Z]/g, ""); setOrigin(value); saveField("origin", value); }} placeholder="e.g. KOUN" maxLength={4} pattern="[A-Z]{4}" title="Enter a 4-letter ICAO code" autoComplete="off" required />
+            <input className="route-input" name="origin" ref={originInput} value={origin} onChange={(event) => { const value = event.target.value.toUpperCase().replace(/[^A-Z]/g, ""); setOrigin(value); saveField("origin", value); }} placeholder="e.g. KOUN" maxLength={4} pattern="[A-Z]{4}" title="Enter a 4-letter ICAO code" autoComplete="off" required />
+            <AirportStatus lookup={originLookup} />
           </label>
           <label className="field">
             <span className="field-label">Destination Airport</span>
-            <input className="route-input" name="destination" value={destination} onChange={(event) => { const value = event.target.value.toUpperCase().replace(/[^A-Z]/g, ""); setDestination(value); saveField("destination", value); }} placeholder="e.g. KDAL" maxLength={4} pattern="[A-Z]{4}" title="Enter a 4-letter ICAO code" autoComplete="off" required />
+            <input className="route-input" name="destination" ref={destinationInput} value={destination} onChange={(event) => { const value = event.target.value.toUpperCase().replace(/[^A-Z]/g, ""); setDestination(value); saveField("destination", value); }} placeholder="e.g. KDAL" maxLength={4} pattern="[A-Z]{4}" title="Enter a 4-letter ICAO code" autoComplete="off" required />
+            <AirportStatus lookup={destinationLookup} />
           </label>
           <label className="field">
             <span className="field-label">Cruise Elevation (ft)</span>
