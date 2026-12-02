@@ -44,6 +44,10 @@ jobs:
 
       - name: Build frontend with Vite
         working-directory: docs
+        env:
+          # Backend URL baked into the build; set it under
+          # Settings > Secrets and variables > Actions > Variables.
+          VITE_API_URL: ${{ vars.API_URL }}
         run: npm run build
 
       - name: Configure GitHub Pages

@@ -235,6 +235,21 @@ body {
   transform: translateY(-1px);
 }
 
+/* Backend airport lookup result, shown under the origin and destination inputs */
+.field-status {
+  color: #526c84;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.field-status-ok {
+  color: #1d6b34;
+}
+
+.field-status-error {
+  color: #a3221b;
+}
+
 /* Stack the form fields on phones */
 @media (max-width: 650px) {
   .decorative-cloud {
