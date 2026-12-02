@@ -47,7 +47,7 @@ function CalculationsPage() {
           items={[
             ["Pressure Altitude", `${withCommas(results.pressureAltitudeFt)} ft`],
             ["Density Altitude", `${withCommas(results.densityAltitudeFt)} ft`],
-            ["Rate of Climb", `${results.rateOfClimbFpm} ft/min`],
+            ["Rate of Climb", `${withCommas(results.rateOfClimbFpm)} ft/min`],
             ["True Airspeed", `${results.trueAirspeedKt} kt`],
           ]}
         />
@@ -61,7 +61,7 @@ function CalculationsPage() {
         <ResultGroup
           title="LANDING DISTANCE"
           items={[
-            ["Ground Roll", `${results.landingGroundRollFt} ft`],
+            ["Ground Roll", `${withCommas(results.landingGroundRollFt)} ft`],
             ["Over 50 ft Obstacle", `${withCommas(results.landingOver50Ft)} ft`],
           ]}
         />
