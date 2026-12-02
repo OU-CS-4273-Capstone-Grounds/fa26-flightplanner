@@ -53,7 +53,10 @@ function HomePage() {
       <div className="decorative-cloud" aria-hidden="true">
         <span className="cloud-middle-puff" />
       </div>
-      <h1 id="page-title" className="page-title">fa26-Flightplanner</h1>
+      <header className="page-heading">
+        <h1 id="page-title" className="page-title">Flight Planner</h1>
+        <p className="page-subtitle">Group D - CS 4273 Fall 26</p>
+      </header>
       <nav className="page-actions" aria-label="Flight planner pages">
         <a href="calculations.html">Display calculations</a>
         <a href="weather.html">Return Weather Data</a>
