@@ -5,7 +5,7 @@
   --color-ink: #203d70;
   --color-panel: #d9d9d9;
   --color-cloud: #f5f5f5;
-  --color-sun: #ffda5b;
+  --font-main: "Chakra Petch", Arial, Helvetica, sans-serif;
 }
 
 * {
@@ -22,7 +22,7 @@ body,
 
 body {
   min-width: 320px;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-main);
 }
 
 /* Full-screen sky and title */
@@ -32,11 +32,15 @@ body {
   min-height: 100vh;
   overflow: hidden;
   color: var(--color-ink);
+  /* Deep blue overhead fading to a pale, hazy horizon */
   background: linear-gradient(
     180deg,
-    var(--color-sky-top) 0%,
-    var(--color-sky-middle) 34%,
-    var(--color-sky-bottom) 100%
+    #1d5597 0%,
+    #3574b9 20%,
+    #6aa5da 46%,
+    #a3cbea 68%,
+    #d0e4f2 86%,
+    #e9f1f5 100%
   );
 }
 
@@ -46,63 +50,119 @@ body {
   left: 0;
   width: 100%;
   margin: 0;
-  color: #243e70;
+  z-index: 1;
+  color: #fff;
   text-align: center;
-  font: 400 clamp(29px, 3.2vw, 48px) / 1.2 Arial, Helvetica, sans-serif;
+  font: 400 clamp(29px, 3.2vw, 48px) / 1.2 var(--font-main);
+  letter-spacing: 0.02em;
+  /* Dark halo keeps white text readable over any cloud or sun glare */
+  text-shadow: 0 1px 2px rgb(8 28 60 / 70%), 0 0 14px rgb(8 28 60 / 45%);
 }
 
-/* Sun and reusable three-puff cloud */
-.decorative-sun {
+.page-subtitle {
+  position: absolute;
+  top: calc(3.1% + clamp(36px, 3.9vw, 58px));
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  color: #fff;
+  text-align: center;
+  font: 600 clamp(11px, 0.8vw, 12px) / 1.3 var(--font-main);
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 2px rgb(8 28 60 / 75%), 0 0 8px rgb(8 28 60 / 50%);
+}
+
+/* Realistic sky: sun, clouds and cloud bank (all decorative) */
+.sky-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky-defs {
+  position: absolute;
+}
+
+.sky-cloud {
+  position: absolute;
+  display: block;
+}
+
+.sky-cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sky-sun {
   position: absolute;
   top: 5.3%;
   right: 6%;
   width: clamp(72px, 6.1vw, 103px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--color-sun);
+  background: radial-gradient(circle, #ffffff 0 30%, #fffbe8 42%, #ffefb8 60%, rgb(255 236 170 / 0%) 72%);
+  box-shadow: 0 0 28px 10px rgb(255 250 225 / 65%), 0 0 80px 34px rgb(255 240 200 / 28%);
 }
 
-.decorative-cloud {
-  position: absolute;
-  top: 10.2%;
-  left: 8.2%;
-  width: 100px;
-  height: 100px;
+.hero-cloud {
+  top: 1.5%;
+  left: 2%;
+  width: min(260px, 20vw);
 }
 
-.decorative-cloud::before,
-.decorative-cloud::after,
-.cloud-middle-puff {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  background: var(--color-cloud);
+.cloud-cirrus {
+  top: 18%;
+  left: 28%;
+  width: 46vw;
+  opacity: 0.55;
 }
 
-.decorative-cloud::before,
-.decorative-cloud::after {
-  content: "";
+.cloud-bg-1 {
+  top: 30%;
+  left: 60%;
+  width: 26vw;
+  opacity: 0.55;
+  animation: cloud-drift 90s ease-in-out infinite alternate;
 }
 
-.cloud-middle-puff {
-  top: -14px;
-  left: -22px;
-  width: 100px;
-  height: 100px;
+.cloud-bg-2 {
+  top: 44%;
+  left: -4%;
+  width: 22vw;
+  opacity: 0.45;
+  animation: cloud-drift 110s ease-in-out infinite alternate-reverse;
 }
 
-.decorative-cloud::before {
-  top: 25px;
-  left: -52px;
-  width: 94px;
-  height: 96px;
+.cloud-bank {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 30%;
 }
 
-.decorative-cloud::after {
-  top: 25px;
-  left: 14px;
-  width: 96px;
-  height: 99px;
+.cloud-bank svg {
+  height: 100%;
+}
+
+@keyframes cloud-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(6vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-cloud {
+    animation: none;
+  }
+}
+
+/* On narrower screens the title takes more room, so keep the cloud below it */
+@media (max-width: 900px) {
+  .hero-cloud {
+    top: max(125px, 13%);
+  }
 }
 
 /* Flight details card */
@@ -114,7 +174,8 @@ body {
   overflow: hidden;
   border: 1px solid rgb(245 245 245 / 85%);
   border-radius: 24px;
-  background: rgb(245 245 245 / 82%);
+  z-index: 1;
+  background: rgb(245 245 245 / 92%);
   box-shadow: 0 16px 38px rgb(32 61 112 / 14%);
 }
 
@@ -147,9 +208,9 @@ body {
 .form-eyebrow {
   margin: 0 0 3px;
   color: #496c8a;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
 }
 
 .flight-form-heading h2 {
@@ -161,7 +222,8 @@ body {
 .form-intro {
   margin: 4px 0 0;
   color: #526c84;
-  font-size: 13px;
+  font-size: 14px;
+  letter-spacing: 0.02em;
 }
 
 #flight-form {
@@ -186,6 +248,7 @@ body {
   color: var(--color-ink);
   font-size: 15px;
   font-weight: 700;
+  letter-spacing: 0.03em;
 }
 
 .route-input {
@@ -198,7 +261,8 @@ body {
   outline: none;
   color: var(--color-ink);
   background: var(--color-cloud);
-  font: 400 17px / 1.2 Arial, Helvetica, sans-serif;
+  font: 400 17px / 1.2 var(--font-main);
+  letter-spacing: 0.04em;
 }
 
 .route-input:focus {
@@ -226,6 +290,7 @@ body {
   font-size: clamp(17px, 2vw, 24px);
   font-weight: 700;
   text-align: center;
+  letter-spacing: 0.04em;
   text-decoration: none;
   transition: background 150ms ease, transform 150ms ease;
 }
@@ -238,7 +303,7 @@ body {
 /* Backend airport lookup result, shown under the origin and destination inputs */
 .field-status {
   color: #526c84;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -252,10 +317,9 @@ body {
 
 /* Stack the form fields on phones */
 @media (max-width: 650px) {
-  .decorative-cloud {
-    left: 3%;
-    transform: scale(0.65);
-    transform-origin: left top;
+  .hero-cloud {
+    top: 150px;
+    width: 130px;
   }
 
   .flight-form-card {
@@ -275,10 +339,6 @@ body {
     width: 46px;
     height: 40px;
     flex-basis: 46px;
-  }
-
-  .form-intro {
-    font-size: 12px;
   }
 
   #flight-form {
@@ -359,17 +419,17 @@ body {
 
 .sidebar-brand-name small {
   color: #748797;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.16em;
 }
 
 .sidebar-section-label {
   margin: 0 10px 10px;
   color: #8293a0;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.16em;
 }
 
 .sidebar-nav {
@@ -386,8 +446,9 @@ body {
   border: 1px solid transparent;
   border-radius: 9px;
   color: #51687e;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
+  letter-spacing: 0.03em;
   text-decoration: none;
   transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
 }
