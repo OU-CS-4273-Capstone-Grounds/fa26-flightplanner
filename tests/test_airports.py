@@ -1,6 +1,6 @@
 import pytest
 
-from src.airports import AirportNotFoundError, get_airport_coordinates
+from src.airports import AirportNotFoundError, airports_in_bounds, get_airport_coordinates
 
 
 # Valid lookups
@@ -84,3 +84,55 @@ def test_error_is_a_value_error():
     # Callers can catch ValueError without importing our custom error.
     with pytest.raises(ValueError):
         get_airport_coordinates("ZZZZ")
+
+
+# Airports inside a lat/lon box (nearby airports on the map)
+# A box around Norman, OK, holding KOUN, KOKC and many private strips.
+NORMAN_BOX = (34.5, 35.5, -97.8, -97.0)
+
+
+def test_bounds_returns_airports_inside_the_box():
+    airports, total = airports_in_bounds(*NORMAN_BOX, limit=500)
+    codes = {airport["icao"] for airport in airports}
+    assert {"KOUN", "KOKC", "KPVJ"} <= codes
+    assert total == len(airports)
+    for airport in airports:
+        assert 34.5 <= airport["lat"] <= 35.5
+        assert -97.8 <= airport["lon"] <= -97.0
+        assert set(airport) == {"icao", "name", "lat", "lon"}
+
+
+def test_bounds_limit_keeps_significant_airports_first():
+    airports, total = airports_in_bounds(*NORMAN_BOX, limit=3)
+    assert len(airports) == 3
+    assert total > 3
+    # Airports with an IATA code (e.g. KOKC) outrank private strips with digit codes.
+    assert "KOKC" in {airport["icao"] for airport in airports}
+    assert all(airport["icao"].isalpha() for airport in airports)
+
+
+def test_bounds_order_is_stable():
+    assert airports_in_bounds(*NORMAN_BOX, limit=20) == airports_in_bounds(*NORMAN_BOX, limit=20)
+
+
+def test_bounds_across_the_antimeridian():
+    # Fiji's Nadi (NFFN, 177.4 E) and Samoa's Faleolo (NSFA, 172.0 W) sit on either side of 180.
+    airports, _ = airports_in_bounds(-20, -10, 170, -170, limit=500)
+    codes = {airport["icao"] for airport in airports}
+    assert {"NFFN", "NSFA"} <= codes
+    assert all(airport["lon"] >= 170 or airport["lon"] <= -170 for airport in airports)
+
+
+def test_bounds_empty_box():
+    # Middle of the South Pacific.
+    assert airports_in_bounds(-45, -44, -130, -129) == ([], 0)
+
+
+def test_bounds_rejects_inverted_latitudes():
+    with pytest.raises(ValueError):
+        airports_in_bounds(35.5, 34.5, -97.8, -97.0)
+
+
+def test_bounds_rejects_bad_limit():
+    with pytest.raises(ValueError):
+        airports_in_bounds(*NORMAN_BOX, limit=0)

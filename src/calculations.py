@@ -103,6 +103,48 @@ def route_distance_nm(points):
         total += distance_nm(points[i], points[i + 1])
     return total
 
+# Point a given fraction (0-1) of the way along the great circle from point1 to point2
+# Uses spherical interpolation: blend the two points as 3D unit vectors, then convert back to lat/lon
+def intermediate_point(point1, point2, fraction):
+    lat1, lon1 = map(math.radians, point1)
+    lat2, lon2 = map(math.radians, point2)
+
+    # Angular distance between the points (radians)
+    d = distance_nm(point1, point2) / EARTH_RADIUS_NM
+    if d == 0:
+        return tuple(point1)
+    # Antipodal points have infinitely many shortest paths, so there is no single answer
+    if math.isclose(math.sin(d), 0, abs_tol=1e-9):
+        raise ValueError("Points are antipodal: there is no single great-circle path between them.")
+
+    a = math.sin((1 - fraction) * d) / math.sin(d)
+    b = math.sin(fraction * d) / math.sin(d)
+
+    x = a * math.cos(lat1) * math.cos(lon1) + b * math.cos(lat2) * math.cos(lon2)
+    y = a * math.cos(lat1) * math.sin(lon1) + b * math.cos(lat2) * math.sin(lon2)
+    z = a * math.sin(lat1) + b * math.sin(lat2)
+
+    lat = math.atan2(z, math.hypot(x, y))
+    lon = math.atan2(y, x)
+    return math.degrees(lat), math.degrees(lon)
+
+# Points along the great-circle (shortest) path of every leg in an ordered route,
+# at most segment_nm apart. Used to draw the curved route on a map.
+# Every route point appears in the result exactly as given.
+def great_circle_path(points, segment_nm=10):
+    if segment_nm <= 0:
+        raise ValueError("segment_nm must be greater than 0.")
+    if not points:
+        return []
+
+    path = [tuple(points[0])]
+    for start, end in zip(points, points[1:]):
+        steps = max(1, math.ceil(distance_nm(start, end) / segment_nm))
+        for step in range(1, steps):
+            path.append(intermediate_point(start, end, step / steps))
+        path.append(tuple(end))
+    return path
+
 # KEEPING DECOUPLED FROM not-yet-built origin/waypoint/destination objects
 # once they exist, just extract (lat, lon) from each and pass them in.
 #-----------------------------------------------

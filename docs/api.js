@@ -52,3 +52,13 @@ export const getAirport = (icao) =>
 
 export const calculate = (name, data) =>
   apiPost(`/api/v1/calculations/${name}`, data);
+
+// box: { min_lat, max_lat, min_lon, max_lon }; min_lon > max_lon crosses 180°.
+export const getAirportsInBounds = (box, limit = 200) => {
+  const query = new URLSearchParams({ ...box, limit });
+  return apiGet(`/api/v1/airports?${query}`);
+};
+
+// points: [{ latitude, longitude }, ...] in route order.
+export const getGreatCirclePath = (points, segmentNm = 10) =>
+  calculate("great-circle-path", { points, segment_nm: segmentNm });
