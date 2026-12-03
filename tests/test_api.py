@@ -173,6 +173,39 @@ def test_route_rejects_invalid_points(client, points):
     assert post(client, "route", {"points": points}).status_code == 422
 
 
+def test_great_circle_path(client):
+    response = post(client, "great-circle-path", {"points": [DALLAS, NORMAN, WICHITA], "segment_nm": 20})
+    assert response.status_code == 200
+    path = [(p["latitude"], p["longitude"]) for p in response.json()["path"]]
+    points = [(p["latitude"], p["longitude"]) for p in (DALLAS, NORMAN, WICHITA)]
+    expected = calculations.great_circle_path(points, 20)
+    # pytest.approx cannot compare nested sequences, so compare flattened coordinates.
+    assert [c for point in path for c in point] == pytest.approx([c for point in expected for c in point])
+    assert path[0] == pytest.approx(points[0])
+    assert path[-1] == pytest.approx(points[-1])
+
+
+def test_great_circle_path_default_spacing(client):
+    response = post(client, "great-circle-path", {"points": [DALLAS, NORMAN]})
+    assert response.status_code == 200
+    points = [(p["latitude"], p["longitude"]) for p in (DALLAS, NORMAN)]
+    assert len(response.json()["path"]) == len(calculations.great_circle_path(points, 10))
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"points": [NORMAN]},
+        {"points": [NORMAN, DALLAS], "segment_nm": 0},
+        {"points": [NORMAN, DALLAS], "segment_nm": 501},
+        # Antipodal points have no single shortest path
+        {"points": [{"latitude": 0, "longitude": 0}, {"latitude": 0, "longitude": 180}]},
+    ],
+)
+def test_great_circle_path_rejects_invalid_input(client, body):
+    assert post(client, "great-circle-path", body).status_code == 422
+
+
 def test_time_of_flight(client):
     response = post(client, "time-of-flight", {"legs": [
         {"distance_nm": 60, "ground_speed_kt": 120},
@@ -298,7 +331,8 @@ def test_top_of_descent(client):
 @pytest.mark.parametrize(
     "path",
     ["pressure-altitude", "rate-of-climb", "true-airspeed", "takeoff-distance", "landing-distance",
-     "route", "time-of-flight", "wind-triangle", "magnetic-variation", "compass-heading"],
+     "route", "great-circle-path", "time-of-flight", "wind-triangle", "magnetic-variation",
+     "compass-heading"],
 )
 def test_openapi_documents_new_endpoints(client, path):
     assert f"{CALCULATIONS}/{path}" in client.get("/openapi.json").json()["paths"]
@@ -352,6 +386,41 @@ def test_airport(client):
     response = client.get("/api/v1/airports/koun")
     assert response.status_code == 200
     assert response.json() == {"icao": "KOUN", "latitude": 35.245556, "longitude": -97.472139}
+
+
+AIRPORTS_NEAR_NORMAN = "/api/v1/airports?min_lat=34.5&max_lat=35.5&min_lon=-97.8&max_lon=-97.0"
+
+
+def test_airports_in_view(client):
+    response = client.get(f"{AIRPORTS_NEAR_NORMAN}&limit=5")
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body["airports"]) == 5
+    assert body["total"] > 5
+    assert body["truncated"] is True
+    assert set(body["airports"][0]) == {"icao", "name", "latitude", "longitude"}
+
+
+def test_airports_in_view_not_truncated(client):
+    body = client.get(f"{AIRPORTS_NEAR_NORMAN}&limit=500").json()
+    assert body["truncated"] is False
+    assert body["total"] == len(body["airports"])
+    assert "KOUN" in {airport["icao"] for airport in body["airports"]}
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "min_lat=35.5&max_lat=34.5&min_lon=-97.8&max_lon=-97.0",  # south edge above north edge
+        "min_lat=34.5&max_lat=91&min_lon=-97.8&max_lon=-97.0",  # latitude out of range
+        "min_lat=34.5&max_lat=35.5&min_lon=-181&max_lon=-97.0",  # longitude out of range
+        "min_lat=34.5&max_lat=35.5&min_lon=-97.8",  # missing edge
+        "min_lat=34.5&max_lat=35.5&min_lon=-97.8&max_lon=-97.0&limit=501",  # limit too high
+        "min_lat=nan&max_lat=35.5&min_lon=-97.8&max_lon=-97.0",  # not a number
+    ],
+)
+def test_airports_in_view_rejects_invalid_query(client, query):
+    assert client.get(f"/api/v1/airports?{query}").status_code == 422
 
 
 def test_airport_unknown(client):

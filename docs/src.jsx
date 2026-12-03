@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { getAirport } from "./api.js";
+import Sidebar from "./Sidebar.jsx";
 import SkyScene from "./SkyScene.jsx";
 import "./styles.css";
 
@@ -69,6 +70,8 @@ function RouteForm() {
 
   function saveField(field, value) {
     const flight = {
+      // Keep fields owned by other pages, e.g. the map page's waypoints.
+      ...readSavedFlight(),
       origin,
       destination,
       altitude: altitude === "" ? "" : Number(altitude),
@@ -141,18 +144,7 @@ function AirplaneMark() {
 function HomePage() {
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <a className="sidebar-brand" href="index.html" aria-label="FA26 Flight Planner home">
-          <span className="sidebar-brand-mark" aria-hidden="true">✈</span>
-          <span className="sidebar-brand-name"><strong>fa26</strong><small>FLIGHT PLANNER</small></span>
-        </a>
-        <p className="sidebar-section-label">FLIGHT TOOLS</p>
-        <nav className="sidebar-nav" aria-label="Main navigation">
-          <a className="sidebar-link" href="map.html"><span className="sidebar-icon" aria-hidden="true">🗺️</span><span>Map</span></a>
-          <a className="sidebar-link" href="teach.html"><span className="sidebar-icon" aria-hidden="true">🧑‍🏫</span><span>Learn the Math</span></a>
-          <a className="sidebar-link" href="weather.html"><span className="sidebar-icon" aria-hidden="true">☀️</span><span>Return Weather Data</span></a>
-        </nav>
-      </aside>
+      <Sidebar />
       <main className="flight-planner-home">
       <SkyScene />
       <h1 id="page-title" className="page-title">fa26-Flightplanner</h1>

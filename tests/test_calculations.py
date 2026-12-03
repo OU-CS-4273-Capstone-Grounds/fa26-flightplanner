@@ -16,6 +16,7 @@ from src.calculations import (
     time_of_flight_hours, time_of_flight_minutes, route_time_of_flight_hours, total_air_time, EngineRPMCalculation
 )
 from src.calculations import time_to_climb_minutes, distance_to_climb_nm, top_of_descent_nm
+from src.calculations import intermediate_point, great_circle_path
 ## coordinates for testing distance and bearing calculations (lat,lon)
 JFK = (40.6413, -73.7781)
 LAX = (33.9416, -118.4085)
@@ -300,7 +301,86 @@ class TestRouteDistance(unittest.TestCase):
     # A repeated waypoint creates a zero-length leg, total equals just one real leg: (0,0) -> (0,1), exactly 1 degree of arc
     def test_duplicate_consecutive_waypoints_add_zero(self):
         self.assertAlmostEqual(route_distance_nm([(0, 0), (0, 0), (0, 1)]), NM_PER_DEGREE, places=6)
-    
+
+##----------- Great-Circle Path (for drawing the route) ---------------------------
+class TestIntermediatePoint(unittest.TestCase):
+    # Halfway along a meridian is the average latitude, same longitude
+    def test_meridian_midpoint(self):
+        lat, lon = intermediate_point((10, 20), (30, 20), 0.5)
+        self.assertAlmostEqual(lat, 20, places=6)
+        self.assertAlmostEqual(lon, 20, places=6)
+
+    # Fractions 0 and 1 are the two endpoints
+    def test_fraction_endpoints(self):
+        for fraction, expected in ((0, JFK), (1, LAX)):
+            lat, lon = intermediate_point(JFK, LAX, fraction)
+            self.assertAlmostEqual(lat, expected[0], places=6)
+            self.assertAlmostEqual(lon, expected[1], places=6)
+
+    # The point lies on the shortest path: it is the right share of the distance from
+    # the start, and going through it adds no distance
+    def test_point_is_on_the_great_circle(self):
+        total = distance_nm(JFK, LAX)
+        for fraction in (0.1, 0.25, 0.5, 0.9):
+            point = intermediate_point(JFK, LAX, fraction)
+            self.assertAlmostEqual(distance_nm(JFK, point), fraction * total, places=6)
+            self.assertAlmostEqual(distance_nm(JFK, point) + distance_nm(point, LAX), total, places=6)
+
+    # In the northern hemisphere the great circle bows toward the pole compared with
+    # a straight line on a lat/lon chart
+    def test_great_circle_bows_north(self):
+        lat, _ = intermediate_point(JFK, LAX, 0.5)
+        self.assertGreater(lat, (JFK[0] + LAX[0]) / 2)
+
+    # Crossing the antimeridian stays near 180 degrees instead of going the long way round
+    def test_crosses_antimeridian(self):
+        _, lon = intermediate_point((0, 179), (0, -179), 0.5)
+        self.assertAlmostEqual(abs(lon), 180, places=6)
+
+    # Same point twice: nowhere to go
+    def test_same_point(self):
+        self.assertEqual(intermediate_point(JFK, JFK, 0.5), JFK)
+
+    # Antipodal points have no single shortest path
+    def test_antipodal_points_raise(self):
+        with self.assertRaises(ValueError):
+            intermediate_point((0, 0), (0, 180), 0.5)
+
+
+class TestGreatCirclePath(unittest.TestCase):
+    # Starts and ends on the route endpoints and keeps every waypoint
+    def test_keeps_route_points(self):
+        route = [JFK, ORD, LAX]
+        path = great_circle_path(route, segment_nm=50)
+        self.assertEqual(path[0], JFK)
+        self.assertEqual(path[-1], LAX)
+        self.assertIn(ORD, path)
+
+    # No two consecutive points are farther apart than segment_nm
+    def test_spacing(self):
+        path = great_circle_path([JFK, ORD, LAX], segment_nm=25)
+        for a, b in zip(path, path[1:]):
+            self.assertLessEqual(distance_nm(a, b), 25 + 1e-6)
+
+    # The drawn path is exactly as long as the route it follows
+    def test_path_length_matches_route_distance(self):
+        route = [JFK, ORD, LAX]
+        path = great_circle_path(route, segment_nm=10)
+        self.assertAlmostEqual(route_distance_nm(path), route_distance_nm(route), places=6)
+
+    # A leg shorter than segment_nm needs no extra points
+    def test_short_leg(self):
+        self.assertEqual(great_circle_path([(0, 0), (0, 0.1)], segment_nm=10), [(0, 0), (0, 0.1)])
+
+    # Boundary: an empty route has an empty path
+    def test_empty_route(self):
+        self.assertEqual(great_circle_path([]), [])
+
+    def test_rejects_non_positive_segment(self):
+        for segment in (0, -5):
+            with self.assertRaises(ValueError):
+                great_circle_path([JFK, LAX], segment_nm=segment)
+
 ##----------- True Bearing Between 2 Points ---------------------------------------
 class TestBearingCalculations(unittest.TestCase):
     # From (0, 0), heading to each cardinal direction: N = 0, E = 90, S = 180, W = 270

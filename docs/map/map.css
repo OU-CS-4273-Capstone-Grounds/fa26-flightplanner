@@ -1,0 +1,510 @@
+/* Map page layout */
+.map-page {
+  display: flex;
+  min-width: 0;
+  height: 100vh;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 26px 26px;
+  color: var(--color-ink);
+  background: linear-gradient(180deg, var(--color-sky-top) 0%, var(--color-sky-middle) 100%);
+}
+
+.map-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.map-header .form-eyebrow {
+  margin: 0 0 4px;
+  color: #526c84;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.map-title {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.map-status {
+  margin: 0;
+  color: #526c84;
+  font-size: 14px;
+}
+
+.map-notice {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #c3d3e2;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 75%);
+  font-size: 14px;
+}
+
+.map-notice a {
+  color: #244b7b;
+  font-weight: 700;
+}
+
+.map-notice-error {
+  border-color: #e0b4b4;
+  color: #8a2b2b;
+}
+
+/* Map on the left, editor panel on the right */
+.map-body {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+}
+
+/* Leaflet needs an explicit size; the map fills its grid cell. */
+.flight-map {
+  min-height: 360px;
+  border: 1px solid #c3d3e2;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(32 61 112 / 12%);
+}
+
+/* Route markers (L.divIcon); the line is styled in RouteLayer.jsx */
+.route-marker {
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+}
+
+.route-marker-airport {
+  background: #244b7b;
+}
+
+.route-marker-waypoint {
+  background: #3c7193;
+}
+
+.route-marker-checkpoint {
+  border-width: 2px;
+  border-radius: 2px;
+  background: #e08a1e;
+  transform: rotate(45deg);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Editor panel */
+.map-panel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  padding: 18px;
+  border: 1px solid #c3d3e2;
+  border-radius: 16px;
+  background: rgb(245 245 245 / 92%);
+  box-shadow: 0 8px 24px rgb(32 61 112 / 12%);
+}
+
+.panel-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.waypoint-form {
+  display: grid;
+  gap: 10px;
+}
+
+.waypoint-form .panel-title {
+  margin: 0;
+}
+
+/* Waypoint / Checkpoint segmented toggle */
+.kind-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kind-toggle legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.kind-option {
+  position: relative;
+  display: flex;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px solid #bdcde0;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kind-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kind-option-selected {
+  border-color: #315c87;
+  background: #e8f0f6;
+}
+
+.kind-option:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px rgb(69 111 156 / 30%);
+}
+
+select.panel-input {
+  padding-right: 6px;
+  cursor: pointer;
+}
+
+.waypoint-form-coords {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.panel-field {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.panel-label {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.panel-input {
+  width: 100%;
+  height: 38px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 2px solid #bdcde0;
+  border-radius: 9px;
+  outline: none;
+  color: var(--color-ink);
+  background: #fff;
+  font: 400 14px / 1.2 Arial, Helvetica, sans-serif;
+}
+
+.panel-input:focus {
+  border-color: #456f9c;
+  box-shadow: 0 0 0 3px rgb(69 111 156 / 16%);
+}
+
+.panel-input[aria-invalid="true"] {
+  border-color: #c96a6a;
+}
+
+.panel-error {
+  color: #8a2b2b;
+  font-size: 12px;
+}
+
+.panel-hint {
+  margin: 0;
+  color: #526c84;
+  font-size: 12px;
+}
+
+.panel-button {
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(100deg, #315c87, #3c7193);
+  font: 700 14px / 1 Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+
+.panel-button:hover {
+  filter: brightness(1.08);
+}
+
+/* Ordered route list */
+.route-list-items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.route-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+/* Vertical line joining the dots, like a route */
+.route-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  height: 100%;
+  border-left: 2px solid #9fb6cc;
+}
+
+.route-row-dot {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+.route-row-dot-airport {
+  background: #244b7b;
+}
+
+.route-row-dot-waypoint {
+  background: #3c7193;
+}
+
+.route-row-dot-checkpoint {
+  border-radius: 2px;
+  background: #e08a1e;
+  transform: rotate(45deg) scale(0.85);
+}
+
+.route-row-text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.route-row-text strong {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.route-row-text small {
+  color: #526c84;
+  font-size: 12px;
+}
+
+.route-row-role {
+  color: #748797;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.route-row-empty {
+  padding-left: 24px;
+  color: #748797;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* Draggable waypoint and checkpoint rows */
+.route-list-hint {
+  margin: -4px 0 6px;
+}
+
+.route-row-draggable {
+  margin: 0 -6px;
+  padding: 8px 6px;
+  border-radius: 9px;
+  cursor: grab;
+  touch-action: none; /* let touch drags reorder instead of scrolling the panel */
+  user-select: none;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.route-row-draggable:hover {
+  background: rgb(255 255 255 / 70%);
+}
+
+.route-row-draggable:focus-visible {
+  outline: 2px solid #456f9c;
+  outline-offset: -2px;
+}
+
+/* The connecting line is offset by the row's side margin. */
+.route-row-draggable:not(:last-child)::after {
+  left: 12px;
+}
+
+.route-row-dragged {
+  z-index: 2;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(32 61 112 / 22%);
+  cursor: grabbing;
+  transition: none;
+}
+
+.route-list-dragging .route-row::after {
+  display: none;
+}
+
+.route-row-grip {
+  color: #9fb6cc;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.icon-button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #c3d3e2;
+  border-radius: 7px;
+  color: var(--color-ink);
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: #e8f0f6;
+}
+
+.icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.icon-button-danger:hover:not(:disabled) {
+  border-color: #e0b4b4;
+  color: #8a2b2b;
+  background: #fbecec;
+}
+
+@media (max-width: 960px) {
+  .map-page {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .map-body {
+    grid-template-columns: 1fr;
+  }
+
+  .flight-map {
+    height: 60vh;
+  }
+
+  .map-panel {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 650px) {
+  .map-page {
+    height: auto;
+    min-height: calc(100vh - 110px);
+    padding: 14px;
+  }
+
+  .flight-map {
+    height: 65vh;
+  }
+}
+
+/* Nearby airports layer */
+.airports-status {
+  position: absolute;
+  z-index: 1000;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  gap: 3px;
+  padding: 7px 10px;
+  border: 1px solid #c3d3e2;
+  border-radius: 9px;
+  color: var(--color-ink);
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 2px 8px rgb(32 61 112 / 15%);
+  font-size: 13px;
+}
+
+.airports-status label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.airports-status small {
+  color: #526c84;
+  font-size: 11px;
+}
+
+.airport-popup {
+  display: grid;
+  min-width: 180px;
+  gap: 4px;
+  color: var(--color-ink);
+}
+
+.airport-popup small {
+  color: #526c84;
+}
+
+.airport-popup .panel-button {
+  height: 32px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.panel-hint-filled {
+  padding: 6px 8px;
+  border-radius: 7px;
+  color: var(--color-ink);
+  background: #e8f0f6;
+}
+
+/* Clicking the map picks coordinates for a new point. */
+.flight-map.leaflet-container {
+  cursor: crosshair;
+}
+
+.flight-map.leaflet-container.leaflet-dragging {
+  cursor: grabbing;
+}
+
+/* A point picked on the map but not added yet */
+.route-marker-pending {
+  border: 3px dashed #e08a1e;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 70%);
+  box-shadow: none;
+}
