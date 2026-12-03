@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { getAirport } from "./api.js";
 import Sidebar from "./Sidebar.jsx";
+import SkyScene from "./SkyScene.jsx";
 import "./styles.css";
 
 function readSavedFlight() {
@@ -145,11 +146,9 @@ function HomePage() {
     <div className="app-shell">
       <Sidebar />
       <main className="flight-planner-home">
-      <div className="decorative-sun" aria-hidden="true" />
-      <div className="decorative-cloud" aria-hidden="true">
-        <span className="cloud-middle-puff" />
-      </div>
+      <SkyScene />
       <h1 id="page-title" className="page-title">fa26-Flightplanner</h1>
+      <p className="page-subtitle">Group D - CS4273 F26 Capstone Design Project</p>
       <RouteForm />
     </main>
     </div>
