@@ -2,13 +2,13 @@
 
 from datetime import date as Date
 
-from fastapi import FastAPI, HTTPException, Path
+from fastapi import FastAPI, HTTPException, Path, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .airports import AirportNotFoundError, get_airport_coordinates
+from .airports import AirportNotFoundError, airports_in_bounds, get_airport_coordinates
 from .calculations import (
     bearing_deg,
     calculate_density_altitude,
@@ -20,6 +20,7 @@ from .calculations import (
     compass_deviation,
     distance_nm,
     distance_to_climb_nm,
+    great_circle_path,
     ground_speed,
     magnetic_course,
     magnetic_variation,
@@ -136,6 +137,12 @@ class RouteRequest(StrictModel):
     )
 
 
+class GreatCirclePathRequest(RouteRequest):
+    segment_nm: float = Field(
+        default=10, ge=1, le=500, description="Maximum spacing between returned points, in nautical miles"
+    )
+
+
 class TimeOfFlightLeg(StrictModel):
     distance_nm: float = Field(ge=0, description="Leg distance in nautical miles")
     ground_speed_kt: float = Field(gt=0, description="Leg ground speed in knots")
@@ -241,6 +248,10 @@ class RouteResponse(BaseModel):
     total_distance_nm: float
 
 
+class GreatCirclePathResponse(BaseModel):
+    path: list[Point]
+
+
 class TimeOfFlightResponse(BaseModel):
     leg_minutes: list[float]
     total_hours: float
@@ -283,6 +294,16 @@ class AirportResponse(BaseModel):
     icao: str
     latitude: float
     longitude: float
+
+
+class AirportSummary(AirportResponse):
+    name: str
+
+
+class AirportsInBoundsResponse(BaseModel):
+    airports: list[AirportSummary]
+    total: int = Field(description="Airports inside the box, including any left out by the limit")
+    truncated: bool = Field(description="True when the limit left some airports out")
 
 
 # Weather values are passed through from AviationWeather.gov as reported, so some are
@@ -426,6 +447,20 @@ def route(request: RouteRequest) -> RouteResponse:
 
 
 @app.post(
+    f"{CALCULATIONS}/great-circle-path",
+    response_model=GreatCirclePathResponse,
+    tags=["navigation"],
+)
+def great_circle_path_endpoint(request: GreatCirclePathRequest) -> GreatCirclePathResponse:
+    """Points along the shortest (great-circle) path of each leg, for drawing the route on a map."""
+    points = [point.as_tuple() for point in request.points]
+    path = _calculate(great_circle_path, points, request.segment_nm)
+    return GreatCirclePathResponse(
+        path=[Point(latitude=latitude, longitude=longitude) for latitude, longitude in path]
+    )
+
+
+@app.post(
     f"{CALCULATIONS}/time-of-flight",
     response_model=TimeOfFlightResponse,
     tags=["navigation"],
@@ -559,6 +594,31 @@ def engine_rpm(request: EngineRPMRequest) -> EngineRPMResponse:
     return EngineRPMResponse(rpm=rpm)
 
 # Airport and weather endpoints -------------------------------------------------
+
+@app.get(AIRPORTS, response_model=AirportsInBoundsResponse, tags=["airports"])
+def airports_in_view(
+    min_lat: float = Query(ge=-90, le=90, description="South edge, decimal degrees"),
+    max_lat: float = Query(ge=-90, le=90, description="North edge, decimal degrees"),
+    min_lon: float = Query(ge=-180, le=180, description="West edge; greater than max_lon if the box crosses 180°"),
+    max_lon: float = Query(ge=-180, le=180, description="East edge, decimal degrees"),
+    limit: int = Query(default=200, ge=1, le=500, description="Most airports to return"),
+) -> AirportsInBoundsResponse:
+    """Airports inside a latitude/longitude box (e.g. the visible map), most significant first."""
+    if min_lat > max_lat:
+        raise HTTPException(
+            status_code=422,
+            detail=[{"loc": ["query", "min_lat"], "msg": "min_lat must not be greater than max_lat", "type": "value_error"}],
+        )
+    airports, total = airports_in_bounds(min_lat, max_lat, min_lon, max_lon, limit)
+    return AirportsInBoundsResponse(
+        airports=[
+            AirportSummary(icao=a["icao"], name=a["name"], latitude=a["lat"], longitude=a["lon"])
+            for a in airports
+        ],
+        total=total,
+        truncated=total > len(airports),
+    )
+
 
 @app.get(f"{AIRPORTS}/{{icao}}", response_model=AirportResponse, tags=["airports"])
 def airport(icao: str = IcaoPath) -> AirportResponse:
