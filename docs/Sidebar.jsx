@@ -7,7 +7,7 @@ const NAV_LINKS = [
 ];
 
 // Shared left navigation. `active` is the href of the current page, if it is in the nav.
-export default function Sidebar({ active }) {
+export default function Sidebar({ active, navigationAllowed = true, onBlockedNavigation, blockedNotice = "" }) {
   return (
     <aside className="sidebar">
       <a className="sidebar-brand" href="index.html" aria-label="FA26 Flight Planner home">
@@ -22,12 +22,21 @@ export default function Sidebar({ active }) {
             className={`sidebar-link${link.href === active ? " active" : ""}`}
             href={link.href}
             aria-current={link.href === active ? "page" : undefined}
+            aria-disabled={!navigationAllowed || undefined}
+            title={!navigationAllowed ? "Verify both airport codes before navigating" : undefined}
+            onClick={(event) => {
+              if (!navigationAllowed) {
+                event.preventDefault();
+                onBlockedNavigation?.();
+              }
+            }}
           >
             <span className="sidebar-icon" aria-hidden="true">{link.icon}</span>
             <span>{link.label}</span>
           </a>
         ))}
       </nav>
+      {blockedNotice && <p className="sidebar-nav-notice" role="status">{blockedNotice}</p>}
     </aside>
   );
 }
