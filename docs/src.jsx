@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { getAirport } from "./api.js";
 import Sidebar from "./Sidebar.jsx";
@@ -14,9 +14,7 @@ function readSavedFlight() {
   }
 }
 
-// Look up a 4-letter ICAO code on the backend and report whether it exists.
-// An unknown airport marks the input invalid, so the form's validity check
-// (e.g. the Calculate Flight button) will not let the user continue.
+// A route code must be confirmed by the airport API before page navigation.
 function useAirportLookup(code, inputRef) {
   const [lookup, setLookup] = useState({ state: "idle" });
 
@@ -38,9 +36,16 @@ function useAirportLookup(code, inputRef) {
   }, [code]);
 
   useEffect(() => {
-    // Only block on a confirmed unknown airport, not when the server is unreachable.
-    inputRef.current?.setCustomValidity(lookup.state === "error" && lookup.notFound ? lookup.message : "");
-  }, [lookup, inputRef]);
+    let message = "";
+    if (code.length === 4 && lookup.state === "loading") {
+      message = "Checking this airport code. Please wait.";
+    } else if (lookup.state === "error") {
+      message = lookup.message;
+    } else if (lookup.state === "ok" && lookup.airport?.icao !== code) {
+      message = "This airport code has not been verified yet.";
+    }
+    inputRef.current?.setCustomValidity(message);
+  }, [code, lookup, inputRef]);
 
   return lookup;
 }
@@ -55,7 +60,7 @@ function AirportStatus({ lookup }) {
   return <span className={`field-status field-status-${lookup.state}`} role="status">{text}</span>;
 }
 
-function RouteForm() {
+function RouteForm({ onAirportsVerified, onNavigationBlocked }) {
   const [savedFlight] = useState(readSavedFlight);
   const [origin, setOrigin] = useState(savedFlight.origin || "");
   const [destination, setDestination] = useState(savedFlight.destination || "");
@@ -67,6 +72,15 @@ function RouteForm() {
   const originLookup = useAirportLookup(origin, originInput);
   const destinationLookup = useAirportLookup(destination, destinationInput);
   const allowedPowerSettings = ["50", "55", "60", "65", "70", "75"];
+  const airportsVerified =
+    origin.length === 4 &&
+    destination.length === 4 &&
+    originLookup.state === "ok" && originLookup.airport?.icao === origin &&
+    destinationLookup.state === "ok" && destinationLookup.airport?.icao === destination;
+
+  useEffect(() => {
+    onAirportsVerified(airportsVerified);
+  }, [airportsVerified, onAirportsVerified]);
 
   function saveField(field, value) {
     const flight = {
@@ -118,7 +132,17 @@ function RouteForm() {
             <input className="route-input" name="usableFuel" type="text" inputMode="decimal" pattern="(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)" title="Enter 0 or more gallons" value={usableFuel} onChange={(event) => { const raw = event.target.value; if (raw.includes("-")) return; const cleaned = raw.replace(/[^0-9.]/g, ""); const [whole, ...fractions] = cleaned.split("."); const value = fractions.length ? `${whole}.${fractions.join("")}` : whole; setUsableFuel(value); saveField("usableFuel", value); }} onBlur={(event) => { let value = event.target.value.replace(/^0+(?=\d)/, ""); if (value.startsWith(".")) value = `0${value}`; setUsableFuel(value); saveField("usableFuel", value); }} placeholder="e.g. 50" required />
           </label>
         </div>
-        <a className="calculate-button" href="calculations.html" onClick={(event) => { if (!event.currentTarget.closest("form").reportValidity()) event.preventDefault(); }}>
+        <a className="calculate-button" href="calculations.html" onClick={(event) => {
+          const form = event.currentTarget.closest("form");
+          if (!airportsVerified) {
+            event.preventDefault();
+            onNavigationBlocked();
+            originInput.current?.reportValidity();
+            if (originInput.current?.validity.valid) destinationInput.current?.reportValidity();
+            return;
+          }
+          if (!form.reportValidity()) event.preventDefault();
+        }}>
           <span>Calculate Flight</span>
         </a>
       </form>
@@ -142,14 +166,29 @@ function AirplaneMark() {
 }
 
 function HomePage() {
+  const [airportsVerified, setAirportsVerified] = useState(false);
+  const [navigationNotice, setNavigationNotice] = useState("");
+  const blockedNavigationMessage = "Verify both airport codes with the airport lookup before opening another page.";
+  const handleAirportsVerified = useCallback((verified) => {
+    setAirportsVerified(verified);
+    if (verified) setNavigationNotice("");
+  }, []);
+
   return (
     <div className="app-shell">
-      <Sidebar />
+      <Sidebar
+        navigationAllowed={airportsVerified}
+        onBlockedNavigation={() => setNavigationNotice(blockedNavigationMessage)}
+        blockedNotice={navigationNotice}
+      />
       <main className="flight-planner-home">
       <SkyScene />
       <h1 id="page-title" className="page-title">fa26-Flightplanner</h1>
       <p className="page-subtitle">Group D - CS4273 F26 Capstone Design Project</p>
-      <RouteForm />
+      <RouteForm
+        onAirportsVerified={handleAirportsVerified}
+        onNavigationBlocked={() => setNavigationNotice(blockedNavigationMessage)}
+      />
     </main>
     </div>
   );
