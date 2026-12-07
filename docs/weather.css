@@ -48,6 +48,14 @@ body { font-family: Arial, Helvetica, sans-serif; }
 .condition-group { margin-bottom: 30px; }
 .condition-group:last-child { margin-bottom: 0; }
 .condition-group p { margin: 0; white-space: nowrap; }
+.weather-status { margin: 0; text-align: center; }
+.weather-error { color: #a12a2a; }
+.raw-metar {
+  margin: 24px 0 0;
+  font-family: "Courier New", monospace;
+  font-size: .6em;
+  overflow-wrap: anywhere;
+}
 .back-button {
   position: absolute;
   left: 2.4vw;
