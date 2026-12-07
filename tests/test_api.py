@@ -385,7 +385,13 @@ TAF_KOUN = {
 def test_airport(client):
     response = client.get("/api/v1/airports/koun")
     assert response.status_code == 200
-    assert response.json() == {"icao": "KOUN", "latitude": 35.245556, "longitude": -97.472139}
+    assert response.json() == {
+        "icao": "KOUN",
+        "name": "University Of Oklahoma Westheimer Airport",
+        "latitude": 35.245556,
+        "longitude": -97.472139,
+        "elevation_ft": 1181.7,
+    }
 
 
 AIRPORTS_NEAR_NORMAN = "/api/v1/airports?min_lat=34.5&max_lat=35.5&min_lon=-97.8&max_lon=-97.0"

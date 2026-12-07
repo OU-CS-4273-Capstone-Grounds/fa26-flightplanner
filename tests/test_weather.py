@@ -133,6 +133,20 @@ def test_get_metar_no_data_returns_none(monkeypatch):
     assert weather.get_metar("ZZZZ") is None
 
 
+@pytest.mark.parametrize("fetch", [weather.get_metar, weather.get_taf])
+def test_no_content_response_returns_none(monkeypatch, fetch):
+    # Airports without a weather station get 204 No Content with an empty
+    # body, which is not valid JSON. That means "no report", not an outage.
+    class NoContentResponse(FakeResponse):
+        def json(self):
+            raise ValueError("Expecting value: line 1 column 1 (char 0)")
+
+    monkeypatch.setattr(weather.requests, "get", lambda *a, **kw: NoContentResponse(None, status_code=204))
+
+    assert fetch("KBFK") is None
+    assert fetch(["KBFK", "KMDF"]) == []
+
+
 def test_get_metar_http_error_raises_weather_api_error(monkeypatch):
     # A 500 response from the server should turn into our own
     # WeatherAPIError, not a raw requests error.

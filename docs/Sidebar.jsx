@@ -1,6 +1,7 @@
 import React from "react";
 
 const NAV_LINKS = [
+  { href: "calculations.html", icon: "🧮", label: "Flight Calculations" },
   { href: "map.html", icon: "🗺️", label: "Map" },
   { href: "teach.html", icon: "🧑‍🏫", label: "Learn the Math" },
   { href: "weather.html", icon: "☀️", label: "Return Weather Data" },

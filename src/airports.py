@@ -10,9 +10,9 @@ class AirportNotFoundError(ValueError):
     pass
 
 
-def get_airport_coordinates(code):
-    # Return (latitude, longitude) for an ICAO airport code (e.g. "KJFK"). Raises AirportNotFoundError if the code
-    # is not a string, is empty, or is not a known airport.
+def get_airport(code):
+    # Return {"icao", "name", "lat", "lon", "elevation_ft"} for an ICAO airport code (e.g. "KJFK").
+    # Raises AirportNotFoundError if the code is not a string, is empty, or is not a known airport.
     if not isinstance(code, str) or not code.strip():
         raise AirportNotFoundError(
             f"Invalid airport code {code!r}: expected an ICAO airport code."
@@ -21,6 +21,18 @@ def get_airport_coordinates(code):
     airport = _AIRPORTS_BY_ICAO.get(key)
     if airport is None:
         raise AirportNotFoundError(f"Unknown airport code {code!r}: no matching airport found.")
+    return {
+        "icao": airport["icao"],
+        "name": airport["name"],
+        "lat": airport["lat"],
+        "lon": airport["lon"],
+        "elevation_ft": airport["elevation"],
+    }
+
+
+def get_airport_coordinates(code):
+    # Return (latitude, longitude) for an ICAO airport code; raises like get_airport.
+    airport = get_airport(code)
     return airport["lat"], airport["lon"]
 
 
