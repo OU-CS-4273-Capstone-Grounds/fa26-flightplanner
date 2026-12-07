@@ -437,6 +437,13 @@ body {
   gap: 5px;
 }
 
+.sidebar-nav-notice {
+  margin: 12px 10px 0;
+  color: #8a3b37;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .sidebar-link {
   display: flex;
   min-height: 44px;
@@ -457,6 +464,11 @@ body {
   border-color: #d7e5e9;
   color: var(--color-ink);
   background: rgb(255 255 255 / 70%);
+}
+
+.sidebar-link[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .72;
 }
 
 .sidebar-link.active {
