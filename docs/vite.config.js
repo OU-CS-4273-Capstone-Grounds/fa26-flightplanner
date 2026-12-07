@@ -27,6 +27,8 @@ export default defineConfig({
       input: {
         main: resolve(docsDir, "index.html"),
         calculations: resolve(docsDir, "calculations.html"),
+        teach: resolve(docsDir, "teach.html"),
+        charts: resolve(docsDir, "charts.html"),
         weather: resolve(docsDir, "weather.html"),
         map: resolve(docsDir, "map.html"),
       },

@@ -493,6 +493,531 @@ body {
   color: #fff;
 }
 
+@media (max-width: 1050px) {
+  .teach-page {
+    padding-right: 28px;
+    padding-left: 28px;
+  }
+
+  .flight-input-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flight-input-route {
+    grid-column: 1 / -1;
+  }
+
+  .formula-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .charts-flight-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Calculation walkthrough page */
+.teach-page {
+  --teach-ink: #203b68;
+  --teach-muted: #5278ae;
+  min-height: 100vh;
+  padding: 38px clamp(20px, 4.75vw, 76px) 36px;
+  color: var(--teach-ink);
+  background: linear-gradient(180deg, #b8dce7 0%, #a9cbe6 55%, #8ca9e5 100%);
+}
+
+.teach-topbar,
+.flight-input-summary,
+.formula-card,
+.formula-key,
+.charts-callout {
+  border: 1px solid #d1deef;
+  background: rgb(248 251 255 / 96%);
+  box-shadow: 0 8px 22px rgb(37 69 111 / 10%);
+}
+
+.teach-topbar {
+  display: flex;
+  min-height: 106px;
+  align-items: center;
+  gap: 36px;
+  padding: 20px 26px;
+  border-radius: 24px;
+}
+
+.teach-back {
+  display: inline-flex;
+  min-width: 130px;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #b6cbe2;
+  border-radius: 14px;
+  color: var(--teach-ink);
+  background: #e5f1fa;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.teach-back:hover,
+.charts-button:hover {
+  filter: brightness(1.06);
+}
+
+.teach-brand {
+  margin: 0 0 3px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .15em;
+}
+
+.teach-topbar h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.2vw, 32px);
+}
+
+.teach-intro {
+  margin: 24px 0 20px;
+}
+
+.teach-intro h2 {
+  margin: 0 0 4px;
+  font-size: clamp(27px, 3vw, 36px);
+}
+
+.teach-intro p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.flight-input-summary {
+  display: grid;
+  grid-template-columns: minmax(210px, 1.25fr) repeat(3, minmax(135px, .7fr));
+  align-items: center;
+  gap: 20px;
+  min-height: 88px;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 18px;
+}
+
+.flight-input-route .summary-eyebrow,
+.summary-value-label {
+  display: block;
+  margin: 0 0 9px;
+  color: var(--teach-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+
+.flight-input-route .summary-eyebrow {
+  color: var(--teach-ink);
+  font-weight: 700;
+}
+
+.summary-route-value,
+.summary-value {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.teach-section-heading {
+  margin: 24px 0 14px;
+}
+
+.teach-section-heading h2 {
+  margin: 0 0 3px;
+  font-size: 23px;
+}
+
+.teach-section-heading p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+
+.formula-card {
+  min-width: 0;
+  min-height: 248px;
+  padding: 20px 24px;
+  border-width: 2px;
+  border-radius: 18px;
+  box-shadow: 0 5px 15px rgb(37 69 111 / 8%);
+}
+
+.formula-card h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+.formula-card p {
+  margin: 0 0 8px;
+  color: var(--teach-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.formula-card .formula-label {
+  margin: 8px 0 3px;
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+
+.formula-card .equation {
+  margin: 0 0 8px;
+  color: var(--teach-ink);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: clamp(11px, .92vw, 14px);
+  font-weight: 700;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.formula-divider {
+  height: 1px;
+  margin: 7px 0;
+  border: 0;
+  background: #d1deef;
+}
+
+.formula-key {
+  margin-top: 14px;
+  padding: 13px 22px 15px;
+  border-width: 2px;
+  border-radius: 16px;
+  background: #e8f1fa;
+  box-shadow: none;
+}
+
+.formula-key h2 {
+  margin: 0 0 7px;
+  font-size: 20px;
+}
+
+.formula-key-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 30px;
+}
+
+.formula-key p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.charts-callout {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  margin-top: 14px;
+  padding: 18px 24px;
+  border-width: 2px;
+  border-radius: 18px;
+  background: #e8f1fa;
+  box-shadow: none;
+}
+
+.charts-symbol {
+  display: grid;
+  width: 54px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  color: #34547f;
+  background: #d5e5f4;
+}
+
+.charts-symbol svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.charts-copy h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.charts-copy p {
+  margin: 3px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.charts-button {
+  display: inline-flex;
+  min-width: 245px;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(180deg, #2b4b7d, #1b3159);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Performance chart library page */
+.charts-intro {
+  margin: 18px -4px 10px;
+}
+
+.charts-intro h2 {
+  margin: 0;
+  font-size: clamp(27px, 3vw, 36px);
+}
+
+.charts-intro p {
+  margin: 0;
+  color: #526c84;
+  font-size: 16px;
+}
+
+.charts-flight-summary {
+  display: grid;
+  grid-template-columns: 1.05fr 1.5fr 1fr 1.15fr;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 20px;
+  padding: 11px 26px;
+  border: 1px solid #d1deef;
+  border-radius: 17px;
+  background: rgb(248 251 255 / 96%);
+  box-shadow: 0 6px 18px rgb(37 69 111 / 8%);
+}
+
+.charts-flight-summary p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.charts-flight-summary p strong {
+  font-weight: 600;
+}
+
+.chart-summary-route span,
+.chart-summary-route strong {
+  display: block;
+}
+
+.chart-summary-route span {
+  margin-bottom: 2px;
+  color: var(--teach-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.chart-summary-route strong {
+  font-size: 20px;
+}
+
+.performance-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.performance-chart-card,
+.chart-connections {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(170px, 39%) minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px;
+  border: 2px solid #d1deef;
+  border-radius: 18px;
+  background: #f8fbff;
+  box-shadow: 0 6px 16px rgb(37 69 111 / 8%);
+}
+
+.chart-image-frame {
+  display: grid;
+  min-width: 0;
+  min-height: 290px;
+  place-items: center;
+  overflow: hidden;
+  padding: 8px;
+  border: 2px solid #d4e0eb;
+  border-radius: 12px;
+  background: #edf1f4;
+}
+
+.chart-image-frame a,
+.chart-image-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chart-image-frame a {
+  min-height: 270px;
+}
+
+.chart-image-frame img {
+  object-fit: contain;
+}
+
+.chart-placeholder {
+  display: flex;
+  width: 100%;
+  min-height: 250px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 8px;
+  color: #56718f;
+  text-align: center;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.chart-placeholder strong {
+  color: var(--teach-ink);
+  font-size: 14px;
+}
+
+.chart-placeholder-icon {
+  color: #6282a7;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.chart-placeholder code {
+  color: var(--teach-ink);
+  font-size: 11px;
+}
+
+.chart-filename {
+  margin-top: -5px;
+}
+
+.performance-chart-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 8px 4px 4px 0;
+}
+
+.performance-chart-copy h2,
+.chart-connections h2 {
+  margin: 0;
+  font-size: clamp(18px, 1.45vw, 23px);
+}
+
+.chart-subtitle {
+  margin: 0 0 16px;
+  color: var(--teach-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+
+.chart-steps {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 18px;
+  padding: 0;
+  list-style: none;
+  counter-reset: chart-step;
+}
+
+.chart-steps li {
+  position: relative;
+  min-height: 24px;
+  padding-left: 32px;
+  counter-increment: chart-step;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.chart-steps li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 22px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--teach-ink);
+  background: #deebf7;
+  content: counter(chart-step);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chart-note,
+.chart-connection-note {
+  margin: auto 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--teach-ink);
+  background: #eaf2fb;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.chart-connections {
+  display: block;
+  padding: 22px 24px;
+}
+
+.chart-connections h2 {
+  margin-bottom: 14px;
+}
+
+.chart-connections dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.chart-connections dt {
+  color: var(--teach-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chart-connections dd {
+  margin: 0;
+  color: var(--teach-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.chart-connection-note {
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) and (min-width: 651px) {
+  .performance-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .performance-chart-card {
+    grid-template-columns: minmax(220px, 34%) minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 650px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -542,5 +1067,195 @@ body {
     height: 18px;
     flex-basis: 18px;
     font-size: 16px;
+  }
+
+  .teach-page {
+    padding: 16px 14px 24px;
+  }
+
+  .teach-topbar {
+    min-height: 78px;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .teach-back {
+    min-width: 86px;
+    min-height: 42px;
+    font-size: 14px;
+  }
+
+  .teach-brand {
+    font-size: 9px;
+  }
+
+  .teach-topbar h1 {
+    font-size: 20px;
+  }
+
+  .teach-intro {
+    margin: 20px 2px 14px;
+  }
+
+  .teach-intro h2 {
+    font-size: 27px;
+  }
+
+  .teach-intro p {
+    font-size: 14px;
+  }
+
+  .flight-input-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+    padding: 17px;
+  }
+
+  .flight-input-route {
+    grid-column: 1 / -1;
+  }
+
+  .summary-route-value,
+  .summary-value {
+    font-size: 17px;
+  }
+
+  .summary-value-label,
+  .flight-input-route .summary-eyebrow {
+    font-size: 10px;
+  }
+
+  .teach-section-heading h2 {
+    font-size: 20px;
+  }
+
+  .teach-section-heading p {
+    font-size: 12px;
+  }
+
+  .formula-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .formula-card {
+    min-height: 0;
+    padding: 18px;
+  }
+
+  .formula-card .equation {
+    font-size: 12px;
+  }
+
+  .formula-key-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .charts-callout {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 12px;
+    padding: 15px;
+  }
+
+  .charts-symbol {
+    width: 42px;
+  }
+
+  .charts-symbol svg {
+    width: 27px;
+    height: 27px;
+  }
+
+  .charts-copy h2 {
+    font-size: 15px;
+  }
+
+  .charts-copy p {
+    font-size: 12px;
+  }
+
+  .charts-button {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: 100%;
+    min-height: 46px;
+    font-size: 14px;
+  }
+
+  .charts-intro {
+    margin: 18px 2px 12px;
+  }
+
+  .charts-intro h2 {
+    font-size: 25px;
+  }
+
+  .charts-intro p {
+    font-size: 13px;
+  }
+
+  .charts-flight-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .chart-summary-route {
+    grid-column: 1 / -1;
+  }
+
+  .charts-flight-summary p {
+    font-size: 12px;
+  }
+
+  .chart-summary-route strong {
+    font-size: 17px;
+  }
+
+  .performance-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .performance-chart-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .chart-image-frame {
+    min-height: 280px;
+  }
+
+  .chart-image-frame a {
+    min-height: 260px;
+  }
+
+  .chart-placeholder {
+    min-height: 240px;
+  }
+
+  .performance-chart-copy {
+    padding: 3px;
+  }
+
+  .performance-chart-copy h2,
+  .chart-connections h2 {
+    font-size: 18px;
+  }
+
+  .chart-steps {
+    gap: 10px;
+    margin: 9px 0 14px;
+  }
+
+  .chart-steps li {
+    font-size: 13px;
+  }
+
+  .chart-connections {
+    padding: 18px;
   }
 }
