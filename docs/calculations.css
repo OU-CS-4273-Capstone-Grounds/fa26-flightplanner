@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; width: 100%; }
+body { font-family: Arial, Helvetica, sans-serif; }
+
+.calculations-page {
+  position: relative;
+  min-height: 100vh;
+  padding: 4.8vh 2.4vw 12vh;
+  background: linear-gradient(180deg, #9ccfea 0%, #b2d9e6 50%, #7397e4 100%);
+}
+
+.calculations-panel {
+  width: min(1210px, 100%);
+  min-height: 84.5vh;
+  margin: 0 auto;
+  padding: 18px 28px 8px;
+  background: linear-gradient(180deg, rgba(240, 248, 252, .94), rgba(232, 238, 250, .94));
+}
+
+.result-group { margin-bottom: 60px; }
+.result-group:last-child { margin-bottom: 0; }
+
+.result-group h2 {
+  margin: 0 0 30px;
+  color: #1f3466;
+  font-size: clamp(20px, 2vw, 28px);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.result-group p {
+  margin: 0 0 36px;
+  color: #4a6da8;
+  font-size: clamp(19px, 1.9vw, 27px);
+}
+
+.back-button {
+  position: absolute;
+  left: 2vw;
+  bottom: 2vh;
+  display: flex;
+  width: 190px;
+  height: 80px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  background: #d9d9d9;
+  color: #1f3466;
+  font-size: 26px;
+  text-decoration: none;
+}
+.back-button:hover, .back-button:focus-visible { background: #e6e6e6; }
+
+@media (max-width: 760px) {
+  .calculations-page { padding: 20px 16px 100px; }
+  .calculations-panel { min-height: 0; padding: 16px 18px 4px; }
+  .result-group { margin-bottom: 28px; }
+  .result-group h2, .result-group p { margin-bottom: 18px; }
+  .back-button { left: 16px; bottom: 16px; width: 140px; height: 60px; font-size: 22px; }
+}
