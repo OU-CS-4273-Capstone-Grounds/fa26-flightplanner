@@ -1,6 +1,6 @@
 import pytest
 
-from src.airports import AirportNotFoundError, airports_in_bounds, get_airport_coordinates
+from src.airports import AirportNotFoundError, airports_in_bounds, get_airport, get_airport_coordinates
 
 
 # Valid lookups
@@ -136,3 +136,11 @@ def test_bounds_rejects_inverted_latitudes():
 def test_bounds_rejects_bad_limit():
     with pytest.raises(ValueError):
         airports_in_bounds(*NORMAN_BOX, limit=0)
+
+
+def test_get_airport_includes_name_and_elevation():
+    airport = get_airport("koun")
+    assert airport["icao"] == "KOUN"
+    assert airport["name"]
+    assert airport["elevation_ft"] == pytest.approx(1181.7)
+    assert (airport["lat"], airport["lon"]) == get_airport_coordinates("KOUN")

@@ -53,6 +53,9 @@ export const getAirport = (icao) =>
 export const calculate = (name, data) =>
   apiPost(`/api/v1/calculations/${name}`, data);
 
+export const getMetar = (icao) =>
+  apiGet(`/api/v1/weather/metar/${encodeURIComponent(icao)}`);
+
 // box: { min_lat, max_lat, min_lon, max_lon }; min_lon > max_lon crosses 180°.
 export const getAirportsInBounds = (box, limit = 200) => {
   const query = new URLSearchParams({ ...box, limit });

@@ -32,6 +32,11 @@ def _request(endpoint, airports, timeout):
     except requests.RequestException as e:
         raise WeatherAPIError(f"Failed to fetch {endpoint} data: {e}") from e
 
+    # The API answers 204 No Content (an empty body) when none of the
+    # airports have a report, e.g. a field without a weather station.
+    if response.status_code == 204:
+        return []
+
     try:
         return response.json()
     except ValueError as e:

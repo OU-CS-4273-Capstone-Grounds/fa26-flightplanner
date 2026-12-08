@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .airports import AirportNotFoundError, airports_in_bounds, get_airport_coordinates
+from .airports import AirportNotFoundError, airports_in_bounds, get_airport
 from .calculations import (
     bearing_deg,
     calculate_density_altitude,
@@ -292,12 +292,17 @@ class EngineRPMResponse(BaseModel):
 
 class AirportResponse(BaseModel):
     icao: str
+    name: str
     latitude: float
     longitude: float
+    elevation_ft: float
 
 
-class AirportSummary(AirportResponse):
+class AirportSummary(BaseModel):
+    icao: str
     name: str
+    latitude: float
+    longitude: float
 
 
 class AirportsInBoundsResponse(BaseModel):
@@ -622,12 +627,18 @@ def airports_in_view(
 
 @app.get(f"{AIRPORTS}/{{icao}}", response_model=AirportResponse, tags=["airports"])
 def airport(icao: str = IcaoPath) -> AirportResponse:
-    """Coordinates of an airport, for use with the route and magnetic variation endpoints."""
+    """Name, coordinates and field elevation of an airport."""
     try:
-        latitude, longitude = get_airport_coordinates(icao)
+        found = get_airport(icao)
     except AirportNotFoundError as error:
         raise _not_found(str(error))
-    return AirportResponse(icao=icao.upper(), latitude=latitude, longitude=longitude)
+    return AirportResponse(
+        icao=found["icao"],
+        name=found["name"],
+        latitude=found["lat"],
+        longitude=found["lon"],
+        elevation_ft=found["elevation_ft"],
+    )
 
 
 @app.get(f"{WEATHER}/metar/{{icao}}", response_model=MetarResponse, tags=["weather"])
